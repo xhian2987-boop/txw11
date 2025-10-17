@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday My Love</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, #f5d3d3, #ffafbd);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+            position: relative;
+            perspective: 1200px;
+        }
+        
+        .title {
+            font-family: 'Dancing Script';
+            font-size: 3.5rem;
+            color: #fff;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: fadeIn 1.5s ease forwards;
+        }
+        
+        .envelope-scene {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            margin: 0 auto 30px;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            /* Added for better mobile tapping */
+            touch-action: manipulation;
+        }
+        
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #e74c3c;
+            border-radius: 6px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            transition: transform 0.5s ease;
+            transform-origin: bottom;
+        }
+        
+        .envelope-front {
+            background: linear-gradient(to bottom, #e74c3c, #c0392b);
+            z-index: 3;
+            border-radius: 6px;
+        }
+        
+        .envelope-back {
+            background: linear-gradient(to bottom, #c0392b, #a93226);
+            z-index: 1;
+            border-radius: 6px;
+        }
+        
+        .envelope-flap {
+            position: absolute;
+            top: -100px;
+            left: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-bottom: 100px solid #c0392b;
+            z-index: 4;
+            transform-origin: top;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.2));
+        }
+        
+        .envelope-flap:after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: -160px;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-bottom: 95px solid #e74c3c;
+        }
+        
+        .letter-card {
+            position: absolute;
+            width: 92%;
+            height: 92%;
+            background: #f9f3e9;
+            top: 4%;
+            left: 4%;
+            border-radius: 4px;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-shadow: 
+                inset 0 0 20px rgba(0, 0, 0, 0.05),
+                0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1), z-index 0.1s ease 0.5s;
+            /* Removed the blue lines */
+            overflow: hidden;
+            cursor: pointer;
+            /* Added for better mobile tapping */
+            touch-action: manipulation;
+        }
+        
+        .card-front {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .card-front h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+        
+        .card-front p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .click-hint {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+            animation: pulse 2s infinite;
+        }
+        
+        .click-hint i {
+            font-size: 1.5rem;
+            color: #e74c3c;
+            margin-bottom: 5px;
+        }
+        
+        .card-message {
+            display: none;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            padding: 15px;
+            text-align: left;
+        }
+        
+        .card-message h2 {
+          
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+        
+        .card-message p {
+            margin-bottom: 10px;
+            text-indent: 1.5em;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .card-signature {
+            text-align: right;
+            margin-top: 20px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: #e74c3c;
+        }
+        
+        /* Open state */
+        .envelope-scene.open .envelope-flap {
+            transform: rotateX(180deg);
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        
+        .envelope-scene.open .letter-card {
+            transform: translateY(-200px) rotate(-2deg);
+            z-index: 5;
+            transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s, z-index 0.1s ease 0.5s;
+        }
+        
+        .letter-card.open .card-front {
+            display: none;
+        }
+        
+        .letter-card.open .card-message {
+            display: block;
+        }
+        
+        .letter-card.open {
+            transform: translateY(-200px) scale(1.8) rotate(0deg);
+            z-index: 10;
+            transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .heart {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            transform: rotate(45deg);
+            animation: float 5s infinite ease-in-out;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+        }
+        
+        .heart:before, .heart:after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            position: absolute;
+        }
+        
+        .heart:before {
+            top: -10px;
+            left: 0;
+        }
+        
+        .heart:after {
+            top: 0;
+            left: -10px;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(45deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(45deg);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+        
+        .music-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s ease;
+            z-index: 10;
+            /* Added for better mobile tapping */
+            touch-action: manipulation;
+        }
+        
+        .music-toggle:hover {
+            transform: scale(1.1);
+        }
+        
+        .instructions {
+            color: white;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            animation: fadeIn 1.5s ease 0.5s forwards;
+        }
+        
+        .stamp {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 60px;
+            height: 70px;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            border-radius: 5px;
+            transform: rotate(10deg);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Dancing Script', cursive;
+            font-size: 0.9rem;
+            color: #fff;
+            text-align: center;
+            padding: 5px;
+        }
+        
+        .stamp:after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 2px dashed rgba(255,255,255,0.5);
+            border-radius: 5px;
+        }
+        
+        .envelope-scene.open .stamp {
+            animation: stampFall 0.8s ease 0.5s forwards;
+        }
+        
+        @keyframes stampFall {
+            0% {
+                transform: rotate(10deg) translateY(0);
+            }
+            100% {
+                transform: rotate(10deg) translateY(200px);
+                opacity: 0;
+            }
+        }
+        
+        .seal {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Dancing Script', cursive;
+            color: #fff;
+            font-size: 1.2rem;
+        }
+        
+        .envelope-scene.open .seal {
+            animation: sealBreak 0.5s ease 0.3s forwards;
+        }
+        
+        @keyframes sealBreak {
+            0% {
+                transform: translateX(-50%) scale(1);
+            }
+            50% {
+                transform: translateX(-50%) scale(1.2);
+            }
+            100% {
+                transform: translateX(-50%) scale(0);
+                opacity: 0;
+            }
+        }
+        
+        .trash-bin {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 80px;
+            height: 100px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+            /* Added for better mobile tapping */
+            touch-action: manipulation;
+            cursor: pointer;
+        }
+        
+        .trash-lid {
+            width: 90px;
+            height: 15px;
+            background: #7f8c8d;
+            border-radius: 5px 5px 0 0;
+            transform-origin: left;
+            transition: transform 0.5s ease;
+        }
+        
+        .trash-can {
+            width: 80px;
+            height: 85px;
+            background: #95a5a6;
+            border-radius: 0 0 10px 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #2c3e50;
+            font-size: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .trash-bin.open .trash-lid {
+            transform: rotate(-45deg);
+        }
+        
+        .envelope-remains {
+            position: absolute;
+            width: 320px;
+            height: 220px;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            color: #e74c3c;
+            opacity: 0.7;
+            z-index: 5;
+        }
+        
+        .throw-button {
+            display: none;
+            margin: 20px auto;
+            padding: 12px 30px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, background 0.3s ease;
+            /* Added for better mobile tapping */
+            touch-action: manipulation;
+        }
+        
+        .throw-button:hover {
+            transform: translateY(-3px);
+            background: #c0392b;
+        }
+        
+        /* New style for the trash message */
+        .trash-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #e74c3c;
+            text-align: center;
+            z-index: 100;
+            display: none;
+            animation: popIn 0.5s ease forwards;
+        }
+        
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            70% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .title {
+                font-size: 2.5rem;
+            }
+            
+            .envelope-scene {
+                width: 280px;
+                height: 190px;
+            }
+            
+            .envelope-flap {
+                border-left: 140px solid transparent;
+                border-right: 140px solid transparent;
+                border-bottom: 90px solid #c0392b;
+                top: -90px;
+            }
+            
+            .envelope-flap:after {
+                left: -140px;
+                border-left: 140px solid transparent;
+                border-right: 140px solid transparent;
+                border-bottom: 85px solid #e74c3c;
+            }
+            
+            .letter-card.open {
+                transform: translateY(-200px) scale(1.4) rotate(0deg);
+            }
+            
+            .trash-bin {
+                left: 10px;
+                bottom: 10px;
+                transform: scale(0.9); /* Increased from 0.8 for better tapping */
+            }
+            
+            .throw-button {
+                padding: 15px 35px; /* Larger button for mobile */
+            }
+            
+            .trash-message {
+                font-size: 1.5rem;
+                padding: 15px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">A Special Letter For You</h1>
+        
+        <div class="envelope-scene" id="envelopeScene">
+            <div class="envelope envelope-back"></div>
+            <div class="letter-card" id="letterCard">
+                <div class="card-front">
+                    <h3>Happpy Birthday</h3>
+                    <p>A special message for you on your birthday</p>
+                    <div class="click-hint">
+                        <i class="fas fa-hand-point-up"></i>
+                        <span>Click to open</span>
+                    </div>
+                </div>
+                <div class="card-message">
+                    <h2>Happy Birthday Bi,</h2>
+                    
+                    <p>Happy Birthday to the most amazing person in my life! Hays HAHAHAHAH 13 kalang dati nung last mo ahhhh bat parang 15 kana agad duh nihh HHAHAHAHA</p>
+                    
+                    <p>HAyss edi sana napuntahan na kita sa bahay ninyo kaso bawal pa ehhhhh Pero okay lang intayin na lang kita mag 18 kahit lagi mokong inaaway che</p>
+                    
+                    <p>Pero anyways sana mag-aral ka ng mabuti ahhh  pag-yan taposin mo pag-aaral mo wait bi dati 13 kalang ahh ohh baka dika maniwala eh nung mag fo-14 kana eh naka black kapa nga noon so it mean noon naabutan</p>
+                    
+                    <p>birthday moo nung 13 ka palang hehehehehehe i love youuuuuuuu gawin mo lang lahat ng gusto mo sa birthday mo </p>
+                    
+                    <p>haysss na-mimiss na kita sobra since first-day ikaw even tho walang wala ako anjan kapa-din huey oa ka nihh HJAHAHAHAH kinakausap sarili baliw </p>
+                    
+                    <p>I love you more than words can express, Huey may pa english pa</p>
+                    
+                    <div class="card-signature">
+                        Forever Yours,<br>
+                        Your Loving Partner
+                    </div>
+                </div>
+            </div>
+            <div class="envelope envelope-front"></div>
+            <div class="envelope-flap"></div>
+            <div class="stamp">Love<br>Forever</div>
+            <div class="seal">♥</div>
+        </div>
+        
+        <p class="instructions">Click the envelope to open it</p>
+        
+        <button class="throw-button" id="throwButton">Throw Envelope in Trash</button>
+    </div>
+    
+    <div class="trash-bin" id="trashBin">
+        <div class="trash-lid"></div>
+        <div class="trash-can">
+            <i class="fas fa-trash"></i>
+        </div>
+    </div>
+    
+    <!-- New element for the trash message -->
+    <div class="trash-message" id="trashMessage">
+        bat mo trinash. ahh haha hanggang trash na lang ako.
+    </div>
+    
+    <div class="hearts" id="hearts"></div>
+    
+    <button class="music-toggle" id="musicToggle">♪</button>
+    
+    <audio id="backgroundMusic" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-romantic-serenade-strings-449.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const envelopeScene = document.getElementById('envelopeScene');
+            const letterCard = document.getElementById('letterCard');
+            const heartsContainer = document.getElementById('hearts');
+            const musicToggle = document.getElementById('musicToggle');
+            const backgroundMusic = document.getElementById('backgroundMusic');
+            const trashBin = document.getElementById('trashBin');
+            const throwButton = document.getElementById('throwButton');
+            const trashMessage = document.getElementById('trashMessage');
+            
+            // Create floating hearts
+            for (let i = 0; i < 20; i++) {
+                createHeart();
+            }
+            
+            function createHeart() {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.style.left = `${Math.random() * 100}%`;
+                heart.style.top = `${Math.random() * 100}%`;
+                heart.style.animationDelay = `${Math.random() * 5}s`;
+                heart.style.opacity = `${0.3 + Math.random() * 0.7}`;
+                heart.style.width = `${10 + Math.random() * 15}px`;
+                heart.style.height = heart.style.width;
+                heartsContainer.appendChild(heart);
+            }
+            
+            // Envelope click event
+            let envelopeOpened = false;
+            envelopeScene.addEventListener('click', function() {
+                if (envelopeOpened) return;
+                
+                envelopeOpened = true;
+                envelopeScene.classList.add('open');
+                document.querySelector('.instructions').style.display = 'none';
+                
+                setTimeout(function() {
+                    trashBin.style.display = 'flex';
+                    throwButton.style.display = 'block';
+                    
+                    // Create additional hearts after opening
+                    for (let i = 0; i < 15; i++) {
+                        setTimeout(function() {
+                            createHeart();
+                        }, i * 150);
+                    }
+                }, 1800);
+            });
+            
+            // Letter card click event
+            letterCard.addEventListener('click', function() {
+                if (!envelopeOpened) return;
+                
+                letterCard.classList.add('open');
+                
+                // Create additional hearts when opening the card
+                for (let i = 0; i < 10; i++) {
+                    setTimeout(function() {
+                        createHeart();
+                    }, i * 200);
+                }
+            });
+            
+            // Throw envelope in trash
+            throwButton.addEventListener('click', function() {
+                // Hide the throw button
+                throwButton.style.display = 'none';
+                
+                // Open the trash lid
+                trashBin.classList.add('open');
+                
+                // Create envelope remains
+                const envelopeRemains = document.createElement('div');
+                envelopeRemains.classList.add('envelope-remains');
+                envelopeRemains.innerHTML = '<i class="fas fa-envelope-open"></i>';
+                document.body.appendChild(envelopeRemains);
+                
+                // Position remains at the envelope location
+                const envelopeRect = envelopeScene.getBoundingClientRect();
+                envelopeRemains.style.left = `${envelopeRect.left}px`;
+                envelopeRemains.style.top = `${envelopeRect.top}px`;
+                envelopeRemains.style.display = 'flex';
+                
+                // Hide the original envelope
+                envelopeScene.style.opacity = '0';
+                
+                // Animate remains to trash
+                setTimeout(() => {
+                    const trashRect = trashBin.getBoundingClientRect();
+                    envelopeRemains.style.transition = 'all 1s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    envelopeRemains.style.left = `${trashRect.left + trashRect.width/2 - 30}px`;
+                    envelopeRemains.style.top = `${trashRect.top + trashRect.height/2 - 30}px`;
+                    envelopeRemains.style.transform = 'scale(0.5) rotate(30deg)';
+                    envelopeRemains.style.opacity = '0.5';
+                }, 100);
+                
+                // Close trash lid and remove remains
+                setTimeout(() => {
+                    trashBin.classList.remove('open');
+                    setTimeout(() => {
+                        envelopeRemains.style.display = 'none';
+                        // Show the trash message
+                        trashMessage.style.display = 'block';
+                        
+                        // Hide the message after 3 seconds
+                        setTimeout(() => {
+                            trashMessage.style.display = 'none';
+                        }, 100000);
+                    }, 500);
+                }, 1100);
+            });
+            
+            // Music toggle
+            let musicPlaying = false;
+            musicToggle.addEventListener('click', function() {
+                if (musicPlaying) {
+                    backgroundMusic.pause();
+                    musicToggle.textContent = '♪';
+                } else {
+                    backgroundMusic.play().catch(e => {
+                        console.log("Audio play failed:", e);
+                    });
+                    musicToggle.textContent = '♫';
+                }
+                musicPlaying = !musicPlaying;
+            });
+        });
+    </script>
+</body>
+</html>
